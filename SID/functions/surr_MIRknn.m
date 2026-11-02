@@ -6,6 +6,7 @@
 %     : 2 - applies IAAFT surrogates to starting series for nonlinearity
 %     testing
 %     : 0 - does not modify the data
+%
 
 function out=surr_MIRknn(Y,V,ii,jj,k,surr,metric)
 
@@ -21,8 +22,6 @@ end
 %% form the observation matrices
 B_jj=surr_ObsMat(Y,jj,V);
 B_ii=surr_ObsMat(Y,ii,V);
-A_jj=B_jj(:,2:end); 
-A_ii=B_ii(:,2:end);
 tmp=V(:,1);
 i_Y= tmp==jj;
 i_X= tmp==ii;
@@ -37,6 +36,11 @@ if surr == 1
     B_ii(:,logical([0 i_Y']))=B_jj(:,logical([0 i_Y']));
 
 end
+
+% past states taken after the permutation, so that the rows of [y_n, Y_n^q] are
+% permuted jointly (otherwise only y_n is shuffled and jj -> ii survives)
+A_jj=B_jj(:,2:end);
+A_ii=B_ii(:,2:end);
 
 M_y=B_jj(:,1);
 M_Y=A_jj(:,i_Y);
