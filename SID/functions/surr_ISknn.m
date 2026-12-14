@@ -5,12 +5,18 @@
 % measure significance testing
 %     : 2 - applies IAAFT surrogates to starting series for nonlinearity
 %     testing
+%     : 3 - cyclic permutation of the present y_n with respect to its
+%     past (surr_CyclColumn), shift drawn in [minShift, N-minShift]
 %     : 0 - does not modify the data
+% minShift: minimum shift for surr = 3 (default 1)
+% shift: fixed shift for surr = 3 in place of the random one (optional)
 
-function out=surr_ISknn(Y,V,jj,k,surr,metric)
+function out=surr_ISknn(Y,V,jj,k,surr,metric,minShift,shift)
 
-if ~exist('metric','var'), metric='maximum'; end
+if ~exist('metric','var') || isempty(metric), metric='maximum'; end
 if ~exist('surr','var'), surr=0; end
+if ~exist('minShift','var') || isempty(minShift), minShift=1; end
+if ~exist('shift','var'), shift=[]; end
 
 if isempty(V)
     out.Sy=0;
@@ -29,6 +35,8 @@ B=surr_ObsMat(Y,jj,V);
 % apply surrogates to destroy the dynamics
 if surr == 1
     B = surr_ShuffColumn(B, 1);
+elseif surr == 3
+    B = surr_CyclColumn(B, 1, minShift, shift);
 end
 
 A=B(:,2:end);

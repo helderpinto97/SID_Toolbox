@@ -5,13 +5,18 @@
 % measure significance testing
 %     : 2 - applies IAAFT surrogates to starting series for nonlinearity
 %     testing
+%     : 3 - cyclic permutation of the rows [y_n, Y_n^q] of one process
+%     (surr_CyclColumn), shift drawn in [minShift, N-minShift]
 %     : 0 - does not modify the data
-%
+% minShift: minimum shift for surr = 3 (default 1)
+% shift: fixed shift for surr = 3 in place of the random one (optional)
 
-function out=surr_MIRknn(Y,V,ii,jj,k,surr,metric)
+function out=surr_MIRknn(Y,V,ii,jj,k,surr,metric,minShift,shift)
 
-if ~exist('metric','var'), metric='maximum'; end
+if ~exist('metric','var') || isempty(metric), metric='maximum'; end
 if ~exist('surr','var'), surr=0; end
+if ~exist('minShift','var') || isempty(minShift), minShift=1; end
+if ~exist('shift','var'), shift=[]; end
 
 % apply iaaft surrogate
 if surr == 2
@@ -33,6 +38,11 @@ if surr == 1
     
     %% Permute only one Process
     B_jj(perm, logical([1, i_Y'])) = B_jj(:, logical([1, i_Y']));
+    B_ii(:,logical([0 i_Y']))=B_jj(:,logical([0 i_Y']));
+
+elseif surr == 3
+    %% Cyclic permutation of the rows of one process
+    B_jj = surr_CyclColumn(B_jj, logical([1, i_Y']), minShift, shift);
     B_ii(:,logical([0 i_Y']))=B_jj(:,logical([0 i_Y']));
 
 end
