@@ -40,6 +40,9 @@ m_emb=emb_dim*ones(1,M);
 tau=ones(1,M);
 VL=surr_SetLag(m_emb,tau);
 
+% Minimum shift for the cyclic permutation (samples)
+minShift=20;
+
 %% Estimation Information Measures
 
 % Estimation of MIR between RR & RESP
@@ -63,12 +66,27 @@ for is=1:num_surrogates
     MIR_NLSurr(is) = out.I_XY2;
 end
 
+% Cyclic permutation surrogates, all shifts from minShift to N-minShift
+% (evenly spaced shifts if there are more than num_surrogates)
+N=size(surr_ObsMat(Y,2,VL),1);
+shifts=minShift:(N-minShift);
+if numel(shifts)>num_surrogates
+    shifts=round(linspace(minShift,N-minShift,num_surrogates));
+end
+MIR_CyclSurr = nan(numel(shifts),1);
+for is=1:numel(shifts)
+    out=surr_MIRknn(Y,VL,1,2,k,3,[],[],shifts(is));
+    MIR_CyclSurr(is)=out.I_XY2;
+end
+
 %% Estimate 95th percentiles
 SignSurr_95 = prctile(MIR_SignSurr,95);
 NLSurr_95 = prctile(MIR_NLSurr,95);
+CyclSurr_95 = prctile(MIR_CyclSurr,95);
 
 %% Determine measure significance
 
 fprintf("Mutual Information Rate estimation: %.2f\n", MIR)
 fprintf("Mutual Information Rate - measure significance: %s\n", mat2str(MIR > SignSurr_95))
+fprintf("Mutual Information Rate - measure significance (cyclic permutation): %s\n", mat2str(MIR > CyclSurr_95))
 fprintf("Mutual Information Rate - nonlinearity presence: %s\n", mat2str(MIR > NLSurr_95))

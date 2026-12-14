@@ -33,6 +33,7 @@ In both demo IS estimation and demo MIR estimation, we demonstrate the steps to 
 * defining the parameters needed for the measure estimations,
 * applying the measure estimation function with the surr parameter 0,
 * applying the measure estimation function with the surr parameter 1 and 2, repeated num surrogates times,
+* applying the measure estimation function with the surr parameter 3 for all shifts from minShift to N - minShift (demo MIR estimation only, with evenly spaced shifts when there are more than num surrogates),
 * obtaining the percentile values and comparing them to the originally estimated measure.
 
 Along with the demo scripts, all the codes used in simulations to test the proposed surrogate framework (Pinto et al., 2024) are presented in the _/Simulations_ folder.
